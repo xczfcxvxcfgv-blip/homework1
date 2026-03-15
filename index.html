@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>莊韻潛的數位名片</title>
+    <!-- 引入古典英文字體與繁體中文字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Serif+TC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --card-bg: #ffffff;
+            --text-main: #2a2622;
+            --text-muted: #665f55;
+            --accent: #ac8a63; /* 古典金銅色 */
+            --accent-hover: #8f7250;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* 預設為 profile1 (設定背景屬性，使其可以順滑過渡) */
+            background-color: #f4efeb; 
+            background-image: url('profile1.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;
+            color: var(--text-main);
+            /* 讓背景圖片切換時有柔和的過渡效果 */
+            transition: background-image 0.8s ease-in-out; 
+            cursor: pointer; /* 提示背景可點擊 */
+        }
+
+        .card-wrapper {
+            padding: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background-color: var(--card-bg); /* 白色背景當作 fallback */
+            /* 將中間白色背景換成資料夾中 profileIFBK 圖片 */
+            background-image: url('profileIFBK.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            border-radius: 16px;
+            padding: 50px 40px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(11, 83, 148, 0.15); /* 更改陰影顏色搭配藍框 */
+            border: 2px solid #0b5394; /* 修改為要求的顏色，並加粗一點讓它更明顯 */
+            position: relative;
+            overflow: hidden;
+            cursor: default; /* 防止卡片內部鼠標變成 pointer */
+        }
+
+        /* 裝飾性邊框 */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid rgba(11, 83, 148, 0.4);
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 30px auto;
+            z-index: 2; /* 確保在半透明背景之上 */
+        }
+
+        /* 閃電特效背景層 */
+        .avatar-container::before {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 70%, #00faff 100%);
+            animation: spin 1s linear infinite;
+            z-index: -1;
+            filter: drop-shadow(0 0 10px #00faff) drop-shadow(0 0 20px #0055ff);
+        }
+
+        .avatar-container::after {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%;
+            background: conic-gradient(from 180deg, transparent 70%, #0055ff 100%);
+            animation: spin 1.5s linear infinite reverse;
+            z-index: -1;
+            filter: drop-shadow(0 0 10px #00faff);
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #00faff; /* 配合閃電顏色 */
+            padding: 4px;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); /* 柔和的彈性動畫 */
+            background-color: #fff;
+            position: relative;
+            z-index: 1;
+            /* 配合閃電的內發光與外發光 */
+            box-shadow: 0 0 15px rgba(0, 250, 255, 0.8), inset 0 0 10px rgba(0, 250, 255, 0.5);
+            animation: lightning-flicker 2s infinite;
+        }
+
+        @keyframes lightning-flicker {
+            0%, 100% { border-color: #00faff; box-shadow: 0 0 15px rgba(0, 250, 255, 0.8), inset 0 0 10px rgba(0, 250, 255, 0.5); }
+            50% { border-color: #ffffff; box-shadow: 0 0 30px rgba(0, 250, 255, 1), 0 0 15px rgba(0, 85, 255, 0.8), inset 0 0 20px rgba(0, 250, 255, 0.8); }
+        }
+
+        /* 互動小 Vibe：滑鼠移至照片上旋轉並微放大 */
+        .avatar-container:hover .avatar {
+            transform: rotate(15deg) scale(1.08);
+        }
+
+        /* ----- 名字與副標題區塊裝飾 ----- */
+        .info-container {
+            /* 加入半透明白色底圖，提升文字識別度並增加質感 */
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 20px 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2; /* 確保在底圖之上 */
+            border: 2px solid #001f3f; /* 改成深藍色外框 */
+            box-shadow: 0 8px 25px rgba(0, 31, 63, 0.2);
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0 0 10px 0;
+            letter-spacing: 0.15em;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            font-size: 16px;
+            /* 將行高恢復正常，避免因為不換行而過度拉伸 */
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin: 0;
+            font-weight: 300;
+            /* 強制單行顯示不換行 */
+            white-space: nowrap;
+        }
+
+        .subtitle strong {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .links-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            z-index: 1; /* 確保在偽元素之上 */
+        }
+
+        .link-btn {
+            display: block;
+            text-decoration: none;
+            /* 文字改成深黑色 */
+            color: #111111; 
+            padding: 15px 24px;
+            
+            /* 調整按鈕底色以確保文字看得清楚，如果 profileIFBK 是一張滿滿的背景圖 */
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(5px);
+            
+            border: 1px solid rgba(17, 17, 17, 0.4); /* 深色邊框 */
+            border-radius: 30px;
+            
+            /* 將字體放大 */
+            font-size: 18px; 
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* 按鈕 hover 的精緻填滿動畫效果 */
+        .link-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--accent);
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .link-btn:hover {
+            color: #ffffff;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(172, 138, 99, 0.25);
+            background: transparent;
+        }
+
+        .link-btn:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        /* 通用 Modal 樣式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(42, 38, 34, 0.5);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border: 1px solid rgba(172, 138, 99, 0.2);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            max-width: 320px;
+            width: 80%;
+            position: relative;
+            cursor: default;
+        }
+
+        /* Facebook 的專屬 Modal 樣式，去背景改以圖片為主 */
+        .modal-content.fb-modal-content {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            max-width: 90%;
+            height: auto;
+        }
+
+        .fb-modal-content img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+            object-fit: contain;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .modal-email {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 25px 0;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 0.05em;
+        }
+
+        .modal-close {
+            background: #ffffff;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 28px;
+            border-radius: 20px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            margin-top: 15px;
+        }
+
+        .modal-close:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        /* 響應式：手機版調整 */
+        @media (max-width: 480px) {
+            .card {
+                padding: 40px 25px;
+            }
+            .name {
+                font-size: 24px;
+            }
+            .subtitle {
+                font-size: 14px; /* 在手機上稍微縮小，避免單行擠出畫面 */
+            }
+            .avatar {
+                width: 130px;
+                height: 130px;
+            }
+            .avatar-container {
+                width: 130px;
+                height: 130px;
+            }
+            .info-container {
+                padding: 15px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-wrapper">
+        <div class="card" id="card">
+            <div class="avatar-container">
+                <img src="profile.jpg" alt="莊韻潛的照片" class="avatar" onerror="this.src='https://images.unsplash.com/photo-1542385262-cdf06bda8ecd?q=80&w=400&h=400&fit=crop'">
+            </div>
+            
+            <!-- 將名字與簡介包在一起，加上半透明背景 -->
+            <div class="info-container">
+                <h1 class="name">莊韻潛</h1>
+                <p class="subtitle">
+                    熱愛<strong>文學、健身、動漫</strong>的<strong>東海</strong>大學生
+                </p>
+            </div>
+
+            <div class="links-container">
+                <a href="https://www.instagram.com/_john_wee/?hl=zh-tw" class="link-btn" target="_blank">Instagram</a>
+                <!-- Facebook 點擊觸發顯示圖片小視窗 -->
+                <a href="#" class="link-btn" onclick="openFbModal(event)">Facebook</a>
+                <a href="#" class="link-btn" onclick="openEmailModal(event)">Email Me</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Email 小視窗 (Modal) -->
+    <div class="modal-overlay" id="emailModal">
+        <div class="modal-content">
+            <p class="modal-email">F789@gmail.com</p>
+            <button class="modal-close" onclick="closeEmailModal()">關閉</button>
+        </div>
+    </div>
+
+    <!-- Facebook 圖片小視窗 (Modal) -->
+    <div class="modal-overlay" id="fbModal">
+        <div class="modal-content fb-modal-content">
+            <!-- 顯示 profileFB 圖片 -->
+            <img src="profileFB.jpg" alt="Facebook 圖片" onerror="this.src='https://via.placeholder.com/400x500/d4ccc4/ffffff?text=profileFB'">
+            <br>
+            <button class="modal-close" onclick="closeFbModal()">關閉</button>
+        </div>
+    </div>
+
+    <script>
+        /* 互動效果：點擊背景切換圖片 */
+        
+        // 設定你要切換的背景圖片清單 (需準備 profile1.jpg, profile2.jpg, profile3.jpg)
+        const backgroundImages = [
+            'url("profile1.jpg")',
+            'url("profile2.jpg")',
+            'url("profile3.jpg")'
+        ];
+
+        let currentBgIndex = 0;
+
+        document.body.addEventListener('click', function(event) {
+            // 如果點擊目標在卡片範圍內，或是點擊到了 Modal，則不觸發背景圖片切換
+            if (event.target.closest('.card') || event.target.closest('.modal-overlay')) {
+                return;
+            }
+            
+            // 依序切換背景圖片
+            currentBgIndex = (currentBgIndex + 1) % backgroundImages.length;
+            document.body.style.backgroundImage = backgroundImages[currentBgIndex];
+        });
+
+        /* --- Modal 控制區塊 --- */
+
+        const emailModal = document.getElementById('emailModal');
+        const fbModal = document.getElementById('fbModal');
+
+        // Email Modal
+        function openEmailModal(event) {
+            event.preventDefault(); 
+            emailModal.classList.add('active');
+        }
+
+        function closeEmailModal() {
+            emailModal.classList.remove('active');
+        }
+
+        emailModal.addEventListener('click', function(event) {
+            if (event.target === emailModal) {
+                closeEmailModal();
+            }
+        });
+
+        // Facebook Image Modal
+        function openFbModal(event) {
+            event.preventDefault(); 
+            fbModal.classList.add('active');
+        }
+
+        function closeFbModal() {
+            fbModal.classList.remove('active');
+        }
+
+        fbModal.addEventListener('click', function(event) {
+            if (event.target === fbModal) {
+                closeFbModal();
+            }
+        });
+
+    </script>
+</body>
+</html>
